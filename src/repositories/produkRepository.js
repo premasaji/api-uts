@@ -1,24 +1,17 @@
+
 const pool = require('../config/db');
 
 class ProdukRepository {
+
     // Mengambil semua produk yang masih aktif
-    async findAll(kategoriId = null) {
-        let query = `
+    async findAll() {
+        const result = await pool.query(`
             SELECT p.*, k.nama_kategori
             FROM produk p
             JOIN kategori k ON p.kategori_id = k.id
-            WHERE p.deleted_at IS NULL`;
-
-        const values = [];
-
-        if (kategoriId !== null) {
-            values.push(kategoriId);
-            query += ` AND p.kategori_id = $1`;
-        }
-
-        query += ` ORDER BY p.id ASC`;
-
-        const result = await pool.query(query, values);
+            WHERE p.deleted_at IS NULL
+            ORDER BY p.id ASC
+        `);
 
         return result.rows;
     }
@@ -69,7 +62,7 @@ class ProdukRepository {
         return result.rows[0];
     }
 
-    // Mengubah data produk
+    // Mengubah seluruh data produk
     async update(id, data) {
         const result = await pool.query(`
             UPDATE produk
@@ -94,7 +87,7 @@ class ProdukRepository {
         return result.rows[0];
     }
 
-    // Menghapus produk secara soft delete
+    // Menghapus produk dengan soft delete
     async softDelete(id) {
         const result = await pool.query(`
             UPDATE produk
@@ -119,7 +112,6 @@ class ProdukRepository {
 
         return result.rows[0];
     }
-
 
     // Mengubah sebagian data produk
     async patch(id, data) {
@@ -148,25 +140,6 @@ class ProdukRepository {
             AND deleted_at IS NULL
             RETURNING *
         `, values);
-
-        return result.rows[0];
-    }
-
-    async findAnyById(id) {
-        const result = await pool.query(
-            'SELECT * FROM produk WHERE id = $1',
-            [id]);
-
-        return result.rows[0];
-    }
-
-    async permanentDelete(id) {
-        const result = await pool.query(`
-            DELETE FROM produk
-            WHERE id = $1
-            AND deleted_at IS NOT NULL
-            RETURNING *
-        `, [id]);
 
         return result.rows[0];
     }

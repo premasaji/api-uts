@@ -1,22 +1,17 @@
+
 const express = require('express');
 const router = express.Router();
 
 const produkController = require('../controllers/produkController');
 
-const validatePatch = require('../middlewares/validatePatch');
 const parseId = require('../middlewares/parseId');
-const parseKategoriId = require('../middlewares/parseKategoriId');
-const validateProduk = require('../middlewares/validateProduk');
+const {
+    validateProduk,
+    validatePatch
+} = require('../middlewares/validateProduk');
 
 // Menampilkan semua produk
 router.get('/', produkController.getAll);
-
-// Menampilkan produk berdasarkan kategori
-router.get(
-    '/kategori/:kategoriId',
-    parseKategoriId,
-    produkController.getByKategori
-);
 
 // Menampilkan detail produk berdasarkan ID
 router.get(
@@ -40,17 +35,11 @@ router.put(
     produkController.update
 );
 
-// Menghapus produk
+// Menghapus produk dengan soft delete
 router.delete(
     '/:id',
     parseId,
     produkController.delete
-);
-
-router.delete(
-    '/:id/permanent',
-    parseId, 
-    produkController.permanentDelete
 );
 
 // Mengembalikan produk yang sudah dihapus

@@ -1,64 +1,24 @@
+
 const produkRepository = require('../repositories/produkRepository');
 
 class ProdukController {
-    // Menampilkan semua produk
+
+    // Menampilkan semua produk aktif
     async getAll(req, res, next) {
         try {
-            const kategoriId = req.query.kategori_id;
-            
-            // Memeriksa apakah kategori_id berupa angka positif
-            if (
-                kategoriId !== undefined &&
-                (!/^[1-9]\d*$/.test(kategoriId))
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'kategori_id harus berupa angka positif'
-                });
-            }
-
-            const data = await produkRepository.findAll(
-                kategoriId !== undefined ? Number(kategoriId) : null
-            );
+            const data = await produkRepository.findAll();
 
             return res.status(200).json({
                 success: true,
                 count: data.length,
                 data
             });
-
-        } catch (err) {
-            next(err);
-        }
-    }
-    async permanentDelete(req, res, next) {
-    try {
-        const produk = await produkRepository.findAnyById(req.params.id);
-
-        if (!produk) {
-            return res.status(404).json({
-                success: false,
-                message: 'Produk tidak ditemukan'
-            });
-        }
-
-        if (produk.deleted_at === null) {
-            return res.status(409).json({
-                success: false,
-                message: 'Produk masih aktif dan tidak dapat dihapus permanen'
-            });
-        }
-
-        await produkRepository.permanentDelete(req.params.id);
-
-        return res.status(204).send();
-
         } catch (err) {
             next(err);
         }
     }
 
-    // Menampilkan detail produk
+    // Menampilkan detail produk berdasarkan ID
     async getById(req, res, next) {
         try {
             const data = await produkRepository.findById(req.params.id);
@@ -70,10 +30,10 @@ class ProdukController {
                 });
             }
 
-            res.status(200).json({
+            return res.status(200).json({
                 success: true,
                 message: 'Detail produk berhasil ditampilkan',
-                data: data
+                data
             });
         } catch (err) {
             next(err);
@@ -87,10 +47,10 @@ class ProdukController {
                 req.params.kategoriId
             );
 
-            res.status(200).json({
+            return res.status(200).json({
                 success: true,
                 message: 'Data produk berdasarkan kategori berhasil ditampilkan',
-                data: data
+                data
             });
         } catch (err) {
             next(err);
@@ -102,21 +62,21 @@ class ProdukController {
         try {
             const data = await produkRepository.create(req.body);
 
-            res.status(201).json({
+            return res.status(201).json({
                 success: true,
                 message: 'Produk berhasil ditambahkan',
-                data: data
+                data
             });
         } catch (err) {
             if (err.code === '23505') {
-                return res.status(422).json({
+                return res.status(409).json({
                     success: false,
                     message: 'Kode produk sudah digunakan'
                 });
             }
 
             if (err.code === '23503') {
-                return res.status(400).json({
+                return res.status(422).json({
                     success: false,
                     message: 'Kategori produk tidak ditemukan'
                 });
@@ -126,7 +86,7 @@ class ProdukController {
         }
     }
 
-    // Mengubah data produk
+    // Mengubah seluruh data produk
     async update(req, res, next) {
         try {
             const data = await produkRepository.update(
@@ -141,21 +101,21 @@ class ProdukController {
                 });
             }
 
-            res.status(200).json({
+            return res.status(200).json({
                 success: true,
                 message: 'Produk berhasil diperbarui',
-                data: data
+                data
             });
         } catch (err) {
             if (err.code === '23505') {
-                return res.status(422).json({
+                return res.status(409).json({
                     success: false,
                     message: 'Kode produk sudah digunakan'
                 });
             }
 
             if (err.code === '23503') {
-                return res.status(400).json({
+                return res.status(422).json({
                     success: false,
                     message: 'Kategori produk tidak ditemukan'
                 });
@@ -165,22 +125,21 @@ class ProdukController {
         }
     }
 
-    // Menghapus produk
+    // Menghapus produk dengan soft delete
     async delete(req, res, next) {
-    try {
-        const data = await produkRepository.softDelete(req.params.id);
+        try {
+            const data = await produkRepository.softDelete(req.params.id);
 
-        if (!data) {
-            return res.status(404).json({
-                success: false,
-                message: 'Produk tidak ditemukan'
-            });
-        }
+            if (!data) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Produk tidak ditemukan'
+                });
+            }
 
-        return res.status(204).send();
-
+            return res.status(204).send();
         } catch (err) {
-        next(err);
+            next(err);
         }
     }
 
@@ -196,10 +155,10 @@ class ProdukController {
                 });
             }
 
-            res.status(200).json({
+            return res.status(200).json({
                 success: true,
                 message: 'Produk berhasil dikembalikan',
-                data: data
+                data
             });
         } catch (err) {
             if (err.code === '23505') {
@@ -228,10 +187,10 @@ class ProdukController {
                 });
             }
 
-            res.status(200).json({
+            return res.status(200).json({
                 success: true,
                 message: 'Sebagian data produk berhasil diperbarui',
-                data: data
+                data
             });
         } catch (err) {
             if (err.code === '23505') {
@@ -251,7 +210,6 @@ class ProdukController {
             next(err);
         }
     }
-
 }
 
 module.exports = new ProdukController();
