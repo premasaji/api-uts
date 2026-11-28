@@ -1,4 +1,3 @@
-
 function validateProduk(req, res, next) {
     const data = req.body;
 

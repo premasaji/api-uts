@@ -3,16 +3,24 @@ const pool = require('../config/db');
 
 class ProdukRepository {
 
-    // Mengambil semua produk yang masih aktif
-    async findAll() {
-        const result = await pool.query(`
+    async findAll(kategoriId = null) {
+        let query = `
             SELECT p.*, k.nama_kategori
             FROM produk p
             JOIN kategori k ON p.kategori_id = k.id
             WHERE p.deleted_at IS NULL
-            ORDER BY p.id ASC
-        `);
+        `;
 
+        const values = [];
+
+        if (kategoriId) {
+            query += ' AND p.kategori_id = $1';
+            values.push(kategoriId);
+        }
+
+        query += ' ORDER BY p.id ASC';
+
+        const result = await pool.query(query, values);
         return result.rows;
     }
 
@@ -140,6 +148,18 @@ class ProdukRepository {
             AND deleted_at IS NULL
             RETURNING *
         `, values);
+
+        return result.rows[0];
+    }
+
+    // Menghapus produk secara permanen
+    async permanentDelete(id) {
+        const result = await pool.query(`
+            DELETE FROM produk
+            WHERE id = $1
+            AND deleted_at IS NOT NULL
+            RETURNING *
+        `, [id]);
 
         return result.rows[0];
     }

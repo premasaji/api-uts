@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -34,6 +33,12 @@ router.put(
     validateProduk,
     produkController.update
 );
+
+// menghapus produk secara permanen
+router.delete(
+    '/:id/permanent',
+    parseId, 
+    produkController.permanentDelete);
 
 // Menghapus produk dengan soft delete
 router.delete(

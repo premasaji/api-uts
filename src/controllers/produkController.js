@@ -4,20 +4,39 @@ const produkRepository = require('../repositories/produkRepository');
 class ProdukController {
 
     // Menampilkan semua produk aktif
-    async getAll(req, res, next) {
+    async getAll(req, res) {
         try {
-            const data = await produkRepository.findAll();
+            const kategoriId = req.query.kategori_id
+                ? Number(req.query.kategori_id)
+                : null;
+
+            if (
+                kategoriId !== null &&
+                (!Number.isInteger(kategoriId) || kategoriId < 1)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'kategori_id harus berupa bilangan bulat positif'
+                });
+            }
+
+            const produk = await produkRepository.findAll(kategoriId);
 
             return res.status(200).json({
                 success: true,
-                count: data.length,
-                data
+                count: produk.length,
+                data: produk
             });
-        } catch (err) {
-            next(err);
+        } catch (error) {
+            console.error(error);
+
+            return res.status(500).json({
+                success: false,
+                message: 'Terjadi kesalahan pada server'
+            });
         }
     }
-
+    
     // Menampilkan detail produk berdasarkan ID
     async getById(req, res, next) {
         try {
@@ -208,6 +227,38 @@ class ProdukController {
             }
 
             next(err);
+        }
+    }
+
+    async permanentDelete(req, res) {
+        try {
+            const produkAktif = await produkRepository.findById(req.params.id);
+
+            if (produkAktif) {
+                return res.status(409).json({
+                    success: false,
+                    message: 'Produk masih aktif, lakukan soft delete terlebih dahulu'
+                });
+            }
+
+            const produk = await produkRepository.permanentDelete(req.params.id);
+
+            if (!produk) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Produk tidak ditemukan'
+                });
+            }
+
+            return res.status(204).send();
+
+        } catch (error) {
+            console.error(error.message);
+
+            return res.status(500).json({
+                success: false,
+                message: 'Terjadi kesalahan pada server'
+            });
         }
     }
 }
